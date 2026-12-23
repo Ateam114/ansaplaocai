@@ -1,0 +1,41 @@
+name: Bao cao Hang Ngay (Trends + Kenh)
+
+on:
+  schedule:
+    # 21:30 gio Viet Nam (14:30 UTC) - Quet Google Trends
+    - cron: "30 14 * * *"
+    # 22:00 gio Viet Nam (15:00 UTC) - Bao cao kenh cuoi ngay
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+
+jobs:
+  run-reports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cai thu vien can thiet
+        run: pip install pytrends
+
+      - name: Tao file cau hinh tu GitHub Secrets
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          FB_CONFIG_JSON: ${{ secrets.FB_CONFIG_JSON }}
+          IG_THREADS_CONFIG_JSON: ${{ secrets.IG_THREADS_CONFIG_JSON }}
+        run: |
+          python -c "import json, os; json.dump({'bot_token': os.environ['TG_BOT_TOKEN'], 'chat_id': os.environ['TG_CHAT_ID']}, open('00_Automation/telegram_config.json', 'w'))"
+          if [ -n "$FB_CONFIG_JSON" ]; then echo "$FB_CONFIG_JSON" > 00_Automation/facebook_config.json; fi
+          if [ -n "$IG_THREADS_CONFIG_JSON" ]; then echo "$IG_THREADS_CONFIG_JSON" > 00_Automation/ig_threads_config.json; fi
+
+      - name: Chay bao cao Google Trends (21:30)
+        if: github.event.schedule == '30 14 * * *' || github.event_name == 'workflow_dispatch'
+        run: python 00_Automation/xu_huong_yen_bai.py
+
+      - name: Chay bao cao kenh (22:00)
+        if: github.event.schedule == '0 15 * * *' || github.event_name == 'workflow_dispatch'
+        run: python 00_Automation/thong_ke_kenh.py

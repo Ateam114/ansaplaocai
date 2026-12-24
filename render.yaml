@@ -1,0 +1,15 @@
+services:
+  - type: worker
+    name: yen-bai-telegram-bot
+    runtime: python
+    buildCommand: python -m pip install -r 00_Automation/requirements.txt
+    startCommand: python 00_Automation/start_telegram_bot.py
+    envVars:
+      - key: FACEBOOK_CONFIG_JSON
+        sync: false
+      - key: TELEGRAM_CONFIG_JSON
+        sync: false
+      - key: YOUTUBE_CLIENT_SECRET_JSON
+        sync: false
+      - key: YOUTUBE_TOKEN_JSON
+        sync: false

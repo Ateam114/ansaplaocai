@@ -1,0 +1,9 @@
+# Tracks (distributed via GitHub Releases, not git)
+tracks/
+
+# Release artifacts
+dist/
+*.zip
+
+# OS
+.DS_Store

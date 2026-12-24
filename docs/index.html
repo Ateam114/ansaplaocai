@@ -18,7 +18,9 @@
     .card-info { display: flex; flex-direction: column; gap: 3px; }
     .card-title { font-size: 15px; font-weight: 600; }
     .card-desc { font-size: 12px; color: #9ca3af; }
-    .badge { background: #ff6b35; color: #fff; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+    .badge { background: #ff6b35; color: #fff; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; white-space: nowrap; text-decoration: none; }
+    .badge-call { background: #22c55e; color: #fff; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; white-space: nowrap; text-decoration: none; }
+    .actions { display: flex; gap: 6px; align-items: center; }
     .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .social-btn { background: #1a1d24; border: 1px solid #2a2f3a; border-radius: 12px; padding: 12px; text-align: center; text-decoration: none; color: #fff; font-size: 14px; font-weight: 600; }
     .social-btn:hover { border-color: #f7b801; }
@@ -41,30 +43,39 @@
       <a class="social-btn" href="https://www.threads.net/@yenbaiangi.official" target="_blank">🧵 Threads</a>
     </div>
 
-    <div class="section-title">📍 Bản đồ quán ngon (Bấm mở Maps)</div>
-    <a class="card" href="https://www.google.com/maps/search/G%E1%BB%8Fi+c%C3%A1+%C3%B4ng+Nat+Y%C3%AAn+B%C3%A1i" target="_blank">
+    <div class="section-title">📍 Bản đồ quán ngon (Bấm mở Maps / Gọi)</div>
+    <div class="card">
       <div class="card-info">
         <span class="card-title">Gỏi cá Ông Nát Yên Bái</span>
         <span class="card-desc">Ngách 75B ngõ 202 Lê Hồng Phong, TP. Yên Bái</span>
       </div>
-      <span class="badge">Chỉ đường</span>
-    </a>
+      <div class="actions">
+        <a class="badge-call" href="tel:0912288435">📞 Gọi</a>
+        <a class="badge" href="https://www.google.com/maps/search/G%E1%BB%8Fi+c%C3%A1+%C3%B4ng+Nat+Y%C3%AAn+B%C3%A1i" target="_blank">Maps</a>
+      </div>
+    </div>
 
-    <a class="card" href="https://www.google.com/maps/search/B%C3%A1nh+tr%C3%A1ng+Hu%E1%BB%B3nh+Nh%C6%B0+271+Ho%C3%A0ng+Hoa+Th%C3%A1m+Y%C3%AAn+B%C3%A1i" target="_blank">
+    <div class="card">
       <div class="card-info">
         <span class="card-title">Bánh tráng Huỳnh Như (5.0★)</span>
-        <span class="card-desc">271 Hoàng Hoa Thám, TP. Yên Bái • 0796 783 386</span>
+        <span class="card-desc">271 Hoàng Hoa Thám, TP. Yên Bái</span>
       </div>
-      <span class="badge">Chỉ đường</span>
-    </a>
+      <div class="actions">
+        <a class="badge-call" href="tel:0796783386">📞 Gọi</a>
+        <a class="badge" href="https://www.google.com/maps/search/B%C3%A1nh+tr%C3%A1ng+Hu%E1%BB%B3nh+Nh%C6%B0+271+Ho%C3%A0ng+Hoa+Th%C3%A1m+Y%C3%AAn+B%C3%A1i" target="_blank">Maps</a>
+      </div>
+    </div>
 
-    <a class="card" href="https://www.google.com/maps/search/L%C3%B2ng+L%E1%BB%A3n+Ch%C3%A1o+L%C3%B2ng+C%E1%BB%ADa+Th%C3%A0nh+K5+Y%C3%AAn+B%C3%A1i" target="_blank">
+    <div class="card">
       <div class="card-info">
         <span class="card-title">Lòng Lợn Cháo Lòng Cửa Thành K5</span>
-        <span class="card-desc">156 Trần Phú, TP. Yên Bái • 0342 900 225</span>
+        <span class="card-desc">156 Trần Phú, TP. Yên Bái</span>
       </div>
-      <span class="badge">Chỉ đường</span>
-    </a>
+      <div class="actions">
+        <a class="badge-call" href="tel:0342900225">📞 Gọi</a>
+        <a class="badge" href="https://www.google.com/maps/search/L%C3%B2ng+L%E1%BB%A3n+Ch%C3%A1o+L%C3%B2ng+C%E1%BB%ADa+Th%C3%A0nh+K5+Y%C3%AAn+B%C3%A1i" target="_blank">Maps</a>
+      </div>
+    </div>
 
     <a class="card" href="https://www.google.com/maps/search/B%C3%BAn+C%C3%A1+Cay+H%E1%BA%A3i+Ph%C3%B2ng+Y%C3%AAn+B%C3%A1i" target="_blank">
       <div class="card-info">

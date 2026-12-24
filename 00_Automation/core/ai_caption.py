@@ -1,0 +1,66 @@
+"""Sinh caption chuẩn SEO bằng Gemini API dựa trên cấu hình dự án (không hardcode ngách)."""
+import base64
+import os
+from pathlib import Path
+import requests
+
+
+def build_fallback_caption(file_name: str, cfg: dict) -> str:
+    stem = Path(file_name).stem.replace("_", " ").replace("-", " ").strip()
+    cta = cfg.get("cta", {})
+    hashtags = " ".join(cfg.get("seo", {}).get("hashtags", []))
+    lines = [
+        f"🔥 {stem.upper()}",
+        "",
+        f"📌 {cta.get('label', 'Liên hệ ngay')}: {cta.get('contact', '')}".strip(),
+    ]
+    if hashtags:
+        lines += ["", hashtags]
+    return "\n".join(lines).strip()
+
+
+def generate_seo_caption(file_name: str, local_path: str, is_video: bool, cfg: dict) -> str:
+    ai_cfg = cfg.get("ai_caption", {})
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not ai_cfg.get("enabled", True) or not api_key:
+        return build_fallback_caption(file_name, cfg)
+
+    seo = cfg.get("seo", {})
+    cta = cfg.get("cta", {})
+    keywords = ", ".join(seo.get("main_keywords", []))
+    hashtags = " ".join(seo.get("hashtags", []))
+
+    prompt = (
+        f"Bạn là chuyên gia viết nội dung chuẩn SEO cho kênh '{cfg.get('project_name', '')}'.\n"
+        f"- Ngách: {cfg.get('niche', '')}\n"
+        f"- Đối tượng mục tiêu: {cfg.get('target_audience', '')}\n"
+        f"- Từ khóa chính: {keywords}\n"
+        f"- Giọng văn: {ai_cfg.get('tone', 'Tự nhiên, ngắn gọn, dễ đọc trên điện thoại')}\n\n"
+        f"Hãy viết 1 caption ngắn gọn cho {'video' if is_video else 'ảnh đính kèm'} "
+        f"dựa trên tên file: '{file_name}'.\n"
+        "Yêu cầu:\n"
+        "1. Dòng đầu là Hook thu hút, có từ khóa chính.\n"
+        "2. Thân bài 2-4 dòng súc tích, gạch đầu dòng rõ ràng.\n"
+        f"3. CTA rõ ràng: {cta.get('label', 'Liên hệ')} — {cta.get('contact', '')}.\n"
+        f"4. Kết thúc bằng 3-5 hashtag (ưu tiên: {hashtags}).\n"
+        "5. Chỉ trả về nội dung bài đăng, không giải thích thêm."
+    )
+
+    parts = [{"text": prompt}]
+    if not is_video:
+        ext = Path(file_name).suffix.lower()
+        mime = "image/png" if ext == ".png" else "image/webp" if ext == ".webp" else "image/jpeg"
+        b64 = base64.b64encode(Path(local_path).read_bytes()).decode("utf-8")
+        parts.append({"inline_data": {"mime_type": mime, "data": b64}})
+
+    model = ai_cfg.get("model", "gemini-2.5-flash")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    try:
+        resp = requests.post(url, json={"contents": [{"parts": parts}]}, timeout=45)
+        resp.raise_for_status()
+        text = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+        if text:
+            return text
+    except Exception as exc:
+        print(f"[AI Caption] Lỗi Gemini API ({exc}) -> dùng mẫu mặc định.")
+    return build_fallback_caption(file_name, cfg)

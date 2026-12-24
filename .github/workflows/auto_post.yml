@@ -1,0 +1,41 @@
+name: Auto Post Đa Nền Tảng (Google Drive -> FB + YT + Telegram)
+
+on:
+  schedule:
+    # Quét Google Drive liên tục mỗi 15 phút (bỏ ảnh/video vào 01_Cho_Dang là tự đăng)
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: gdrive-auto-post
+  cancel-in-progress: false
+
+jobs:
+  auto-post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install cloud dependencies
+        run: pip install -r 00_Automation/requirements_cloud.txt
+
+      - name: Run Drive -> AI Caption -> Publish pipeline
+        env:
+          GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
+          GDRIVE_FOLDER_TODO: ${{ secrets.GDRIVE_FOLDER_TODO }}
+          GDRIVE_FOLDER_DONE: ${{ secrets.GDRIVE_FOLDER_DONE }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python 00_Automation/gdrive_auto_post.py

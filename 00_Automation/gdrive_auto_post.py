@@ -1,0 +1,135 @@
+"""Pipeline chuẩn 3 lớp: Google Drive (01_Cho_Dang) -> AI Caption -> Đa nền tảng -> 02_Da_Dang -> Telegram."""
+import io
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+from google.oauth2 import service_account
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaIoBaseDownload
+
+# Đảm bảo import được package core/ dù chạy từ thư mục gốc hay 00_Automation/
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from core.config_loader import load_env, load_project_config
+from core.ai_caption import generate_seo_caption
+from core.notifier_telegram import send_telegram
+from core import publisher_facebook, publisher_youtube
+
+SCOPES = ["https://www.googleapis.com/auth/drive"]
+VIDEO_EXTS = (".mp4", ".mov", ".avi", ".mkv")
+IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".webp")
+MEDIA_EXTS = VIDEO_EXTS + IMAGE_EXTS
+
+
+def get_drive_service():
+    sa_json = os.getenv("GDRIVE_SERVICE_ACCOUNT_JSON", "").strip()
+    if not sa_json:
+        raise ValueError("Chưa cấu hình GDRIVE_SERVICE_ACCOUNT_JSON.")
+    info = json.loads(sa_json)
+    creds = service_account.Credentials.from_service_account_info(info, scopes=SCOPES)
+    return build("drive", "v3", credentials=creds)
+
+
+def download_file(drive, file_id: str, dest_path: str) -> None:
+    request = drive.files().get_media(fileId=file_id)
+    with io.FileIO(dest_path, "wb") as fh:
+        downloader = MediaIoBaseDownload(fh, request)
+        done = False
+        while not done:
+            _, done = downloader.next_chunk()
+
+
+def move_file(drive, file_id: str, current_parents: list[str], target_folder: str) -> None:
+    drive.files().update(
+        fileId=file_id,
+        addParents=target_folder,
+        removeParents=",".join(current_parents),
+        fields="id, parents",
+    ).execute()
+
+
+def main() -> None:
+    load_env()
+    cfg = load_project_config()
+    project_name = cfg.get("project_name", "DU_AN")
+    platforms = cfg.get("platforms", {})
+    tg_enabled = platforms.get("telegram_report", {}).get("enabled", True)
+
+    folder_todo = os.getenv("GDRIVE_FOLDER_TODO", "").strip()
+    folder_done = os.getenv("GDRIVE_FOLDER_DONE", "").strip()
+    if not folder_todo or not folder_done:
+        raise SystemExit("Lỗi: Thiếu GDRIVE_FOLDER_TODO hoặc GDRIVE_FOLDER_DONE.")
+
+    drive = get_drive_service()
+    query = f"'{folder_todo}' in parents and trashed = false"
+    files = drive.files().list(
+        q=query, fields="files(id, name, parents)", orderBy="createdTime asc"
+    ).execute().get("files", [])
+
+    media_file = next((f for f in files if f["name"].lower().endswith(MEDIA_EXTS)), None)
+    if not media_file:
+        print(f"[{project_name}] Không có file media mới trong 01_Cho_Dang.")
+        return
+
+    file_id = media_file["id"]
+    file_name = media_file["name"]
+    is_video = file_name.lower().endswith(VIDEO_EXTS)
+    results = []
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        local_path = os.path.join(tmpdir, file_name)
+        print(f"[{project_name}] Đang tải: {file_name}")
+        download_file(drive, file_id, local_path)
+
+        caption = generate_seo_caption(file_name, local_path, is_video, cfg)
+
+        # 1. Facebook Fanpage
+        fb_cfg = platforms.get("facebook", {})
+        if fb_cfg.get("enabled", False):
+            try:
+                api_ver = fb_cfg.get("graph_api_version", "v21.0")
+                res = (
+                    publisher_facebook.post_video(local_path, caption, api_ver)
+                    if is_video
+                    else publisher_facebook.post_photo(local_path, caption, api_ver)
+                )
+                results.append(f"✅ Facebook OK (id: {res.get('id', 'n/a')})")
+            except Exception as exc:
+                results.append(f"❌ Facebook LỖI: {exc}")
+
+        # 2. YouTube Shorts (chỉ áp dụng cho video)
+        yt_cfg = platforms.get("youtube", {})
+        if yt_cfg.get("enabled", False) and is_video:
+            try:
+                title = Path(file_name).stem.replace("_", " ").replace("-", " ")
+                res = publisher_youtube.post_short(
+                    video_path=local_path,
+                    title=title,
+                    description=caption,
+                    tags=cfg.get("seo", {}).get("hashtags", []),
+                    category_id=yt_cfg.get("category_id", "22"),
+                    privacy_status=yt_cfg.get("privacy_status", "public"),
+                )
+                results.append(f"✅ YouTube Shorts OK (id: {res.get('id', 'n/a')})")
+            except Exception as exc:
+                results.append(f"❌ YouTube Shorts LỖI: {exc}")
+
+    # Chỉ chuyển sang 02_Da_Dang khi có ít nhất 1 nền tảng đăng thành công
+    if any(r.startswith("✅") for r in results):
+        move_file(drive, file_id, media_file.get("parents", []), folder_done)
+        move_note = "📁 Đã chuyển file sang 02_Da_Dang."
+    else:
+        move_note = "⚠️ Chưa chuyển file (giữ lại ở 01_Cho_Dang để thử lại)."
+
+    report = f"[{project_name}] {file_name}\n" + "\n".join(results) + f"\n{move_note}"
+    print(report)
+    send_telegram(report, enabled=tg_enabled)
+
+
+if __name__ == "__main__":
+    main()

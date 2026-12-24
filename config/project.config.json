@@ -1,0 +1,43 @@
+{
+  "project_name": "AN_SAP_YEN_BAI",
+  "niche": "Review am thuc, quan ngon, dia diem an uong tai Yen Bai / Lao Cai moi",
+  "target_audience": "Nguoi dan dia phuong, gioi tre, gia dinh va khach du lich tai Yen Bai / Lao Cai",
+  "cta": {
+    "label": "Xem vi tri tren Google Maps / Theo doi kenh de khong bo lo quan ngon",
+    "contact": "Go ten quan tren Google Maps hoac xem Bio Link"
+  },
+  "seo": {
+    "main_keywords": [
+      "Yen Bai an gi",
+      "an sap Yen Bai",
+      "an sap Lao Cai",
+      "quan ngon Yen Bai"
+    ],
+    "hashtags": [
+      "#AnSapLaoCai",
+      "#YenBaiAnGi",
+      "#AnSapYenBai",
+      "#shorts"
+    ]
+  },
+  "platforms": {
+    "facebook": {
+      "enabled": true,
+      "graph_api_version": "v21.0"
+    },
+    "youtube": {
+      "enabled": true,
+      "category_id": "22",
+      "privacy_status": "public"
+    },
+    "telegram_report": {
+      "enabled": true
+    }
+  },
+  "ai_caption": {
+    "enabled": true,
+    "model": "gemini-2.5-flash",
+    "tone": "Tu nhien, kich thich vi giac, ngan gon, co goi y tim Google Maps"
+  },
+  "schedule_hint": "Quet Google Drive moi 15 phut (*/15 * * * *)"
+}

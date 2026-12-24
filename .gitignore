@@ -13,3 +13,16 @@ __pycache__/
 *.jpeg
 *.png
 Quan_*/
+
+# === BỔ SUNG BẢO MẬT TỪ DỰ ÁN MẪU CHUẨN ===
+.env
+*.env
+*service_account*.json
+keen-metric-*.json
+fb_post_info.json
+Danh_Sach_SDT_Comment_FB.csv
+*.pdf
+*.vcf
+01_Cho_Dang/
+02_Da_Dang/
+!config/project.config.json

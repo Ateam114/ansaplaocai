@@ -143,7 +143,9 @@ def main() -> None:
                     if is_video
                     else publisher_facebook.post_photo(local_path, caption, api_ver)
                 )
-                results.append(f"✅ Facebook OK (id: {res.get('id', 'n/a')})")
+                fb_id = res.get("id", "n/a")
+                fb_link = f"\n   🔗 https://www.facebook.com/{fb_id}" if fb_id != "n/a" else ""
+                results.append(f"✅ Facebook OK (id: {fb_id}){fb_link}")
             except Exception as exc:
                 results.append(f"❌ Facebook LỖI: {exc}")
 
@@ -160,7 +162,9 @@ def main() -> None:
                     category_id=yt_cfg.get("category_id", "22"),
                     privacy_status=yt_cfg.get("privacy_status", "public"),
                 )
-                results.append(f"✅ YouTube Shorts OK (id: {res.get('id', 'n/a')})")
+                yt_id = res.get("id", "n/a")
+                yt_link = f"\n   🔗 https://youtube.com/shorts/{yt_id}" if yt_id != "n/a" else ""
+                results.append(f"✅ YouTube Shorts OK (id: {yt_id}){yt_link}")
             except Exception as exc:
                 results.append(f"❌ YouTube Shorts LỖI: {exc}")
 

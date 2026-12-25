@@ -36,7 +36,7 @@
   },
   "ai_caption": {
     "enabled": true,
-    "model": "gemini-2.5-flash",
+    "model": "gemini-2.0-flash",
     "tone": "Tu nhien, kich thich vi giac, ngan gon, co goi y tim Google Maps"
   },
   "schedule_hint": "Quet Google Drive moi 15 phut (*/15 * * * *)"

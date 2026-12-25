@@ -131,7 +131,11 @@ def main() -> None:
         print(f"[{project_name}] Đang tải: {file_name}")
         download_file(drive, file_id, local_path)
 
-        caption = generate_seo_caption(file_name, local_path, is_video, cfg)
+        import re as _re
+        clean_name = _re.sub(r"^Quan_\d+_", "", Path(file_name).stem, flags=_re.I)
+        clean_name = _re.sub(r"(_7ngay|_multiplatform.*|_\d{6,}|_nhac_moi|_full_frame.*)$", "", clean_name, flags=_re.I)
+        clean_name = clean_name.replace("_", " ").replace("-", " ").strip() or Path(file_name).stem
+        caption = generate_seo_caption(clean_name, local_path, is_video, cfg)
 
         # 1. Facebook Fanpage
         fb_cfg = platforms.get("facebook", {})

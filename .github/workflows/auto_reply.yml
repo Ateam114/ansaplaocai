@@ -1,0 +1,28 @@
+name: Auto Reply Comments (Meta Graph API)
+
+on:
+  schedule:
+    # Quét & trả lời bình luận mới mỗi 15 phút (không ảnh hưởng lịch đăng bài 2 lần/ngày)
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: fb-auto-reply
+  cancel-in-progress: false
+
+jobs:
+  auto-reply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run auto reply comments
+        env:
+          FB_CONFIG_JSON: ${{ secrets.FB_CONFIG_JSON }}
+        run: python 00_Automation/auto_reply_comments.py

@@ -7,8 +7,12 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FB_CONFIG = os.path.join(BASE_DIR, "facebook_config.json")
 STATE_FILE = os.path.join(BASE_DIR, "replied_comments.json")
 BIO_LINK = "https://ateam114.github.io/ansaplaocai/"
+API_VER = "v19.0"
 
-KEYWORDS = ("ở đâu", "o dau", "địa chỉ", "dia chi", "sđt", "sdt", "số điện thoại", "đặt", "ship", "giá", "gia", "maps", "link", "quán nào", "quan nao")
+KEYWORDS = (
+    "ở đâu", "o dau", "địa chỉ", "dia chi", "sđt", "sdt", "số điện thoại",
+    "đặt", "ship", "giá", "gia", "maps", "link", "quán nào", "quan nao",
+)
 
 
 def load_replied() -> set[str]:
@@ -26,12 +30,25 @@ def save_replied(replied: set[str]):
         json.dump(sorted(replied), f, indent=2, ensure_ascii=False)
 
 
+def get_page_access_token(page_id: str, system_token: str) -> str:
+    url = f"https://graph.facebook.com/{API_VER}/{page_id}?fields=access_token&access_token={urllib.parse.quote(system_token)}"
+    data = json.loads(urllib.request.urlopen(url, timeout=15).read().decode("utf-8"))
+    return data.get("access_token", "").strip()
+
+
 def main():
+    system_token = os.getenv("FB_SYSTEM_TOKEN", "").strip()
+    pages = []
+
     if os.getenv("FB_CONFIG_JSON", "").strip():
-        pages = json.loads(os.getenv("FB_CONFIG_JSON")).get("pages", [])
+        cfg = json.loads(os.getenv("FB_CONFIG_JSON"))
+        system_token = system_token or cfg.get("system_user_token", "").strip()
+        pages = cfg.get("pages", [])
     elif os.path.exists(FB_CONFIG):
         with open(FB_CONFIG, "r", encoding="utf-8") as f:
-            pages = json.load(f).get("pages", [])
+            cfg = json.load(f)
+        system_token = system_token or cfg.get("system_user_token", "").strip()
+        pages = cfg.get("pages", [])
     else:
         print("Không tìm thấy cấu hình Facebook.")
         return
@@ -42,23 +59,37 @@ def main():
 
     for p in pages:
         pid = p.get("page_id", "").strip()
-        tok = p.get("access_token", "").strip()
-        if not pid or not tok:
+        if not pid:
             continue
         try:
-            vids_url = f"https://graph.facebook.com/v21.0/{pid}/videos?fields=id,comments{{id,message,from}}&limit=5&access_token={tok}"
-            vids = json.loads(urllib.request.urlopen(vids_url, timeout=15).read().decode("utf-8")).get("data", [])
-            for v in vids:
-                for c in v.get("comments", {}).get("data", []):
+            if system_token:
+                page_tok = get_page_access_token(pid, system_token)
+            else:
+                page_tok = p.get("access_token", "").strip()
+            if not page_tok:
+                continue
+
+            posts_url = (
+                f"https://graph.facebook.com/{API_VER}/{pid}/posts"
+                f"?fields=id,comments.limit(10){{id,from,message}}&limit=5"
+                f"&access_token={urllib.parse.quote(page_tok)}"
+            )
+            posts = json.loads(urllib.request.urlopen(posts_url, timeout=15).read().decode("utf-8")).get("data", [])
+
+            for post in posts:
+                for c in post.get("comments", {}).get("data", []):
                     cid = c.get("id", "")
                     msg = (c.get("message") or "").lower()
                     sender_id = c.get("from", {}).get("id", "")
                     if not cid or cid in replied or sender_id == pid:
                         continue
                     if any(kw in msg for kw in KEYWORDS):
-                        post_url = f"https://graph.facebook.com/v21.0/{cid}/comments"
-                        data = urllib.parse.urlencode({"message": reply_text, "access_token": tok}).encode("utf-8")
-                        urllib.request.urlopen(urllib.request.Request(post_url, data=data, method="POST"), timeout=15)
+                        reply_url = f"https://graph.facebook.com/{API_VER}/{cid}/comments"
+                        data = urllib.parse.urlencode({
+                            "message": reply_text,
+                            "access_token": page_tok,
+                        }).encode("utf-8")
+                        urllib.request.urlopen(urllib.request.Request(reply_url, data=data, method="POST"), timeout=15)
                         replied.add(cid)
                         count += 1
                         print(f"✅ Đã trả lời comment {cid}: {msg[:40]}")

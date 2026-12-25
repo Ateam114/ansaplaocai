@@ -53,6 +53,23 @@ def move_file(drive, file_id: str, current_parents: list[str], target_folder: st
     ).execute()
 
 
+def get_or_create_subfolder(drive, parent_id: str, folder_name: str = "Da_Dang") -> str:
+    query = (
+        f"'{parent_id}' in parents and name = '{folder_name}' "
+        f"and mimeType = 'application/vnd.google-apps.folder' and trashed = false"
+    )
+    items = drive.files().list(q=query, fields="files(id, name)", pageSize=1).execute().get("files", [])
+    if items:
+        return items[0]["id"]
+    meta = {
+        "name": folder_name,
+        "mimeType": "application/vnd.google-apps.folder",
+        "parents": [parent_id],
+    }
+    created = drive.files().create(body=meta, fields="id").execute()
+    return created["id"]
+
+
 SKIP_FOLDERS = {"da_dang", "da_dung", "02_da_dang", "00_automation", "nhac_nen", "01_anh_tho", "02_quay_tho", ".git", "docs", ".github", ".agent", "config"}
 
 
@@ -147,12 +164,17 @@ def main() -> None:
             except Exception as exc:
                 results.append(f"❌ YouTube Shorts LỖI: {exc}")
 
-    # Chỉ chuyển sang 02_Da_Dang khi có ít nhất 1 nền tảng đăng thành công
+    # Chỉ chuyển sang Da_Dang (nằm ngay trong thư mục của quán đó) khi có ít nhất 1 nền tảng đăng thành công
     if any(r.startswith("✅") for r in results):
-        move_file(drive, file_id, media_file.get("parents", []), folder_done)
-        move_note = "📁 Đã chuyển file sang 02_Da_Dang."
+        current_parents = media_file.get("parents", [])
+        if current_parents and current_parents[0] != folder_todo:
+            target_done = get_or_create_subfolder(drive, current_parents[0], "Da_Dang")
+        else:
+            target_done = folder_done
+        move_file(drive, file_id, current_parents, target_done)
+        move_note = "📁 Đã chuyển file sang thư mục Da_Dang của quán."
     else:
-        move_note = "⚠️ Chưa chuyển file (giữ lại ở 01_Cho_Dang để thử lại)."
+        move_note = "⚠️ Chưa chuyển file (giữ lại để thử lại)."
 
     report = f"[{project_name}] {file_name}\n" + "\n".join(results) + f"\n{move_note}"
     print(report)

@@ -227,6 +227,9 @@ def make_seo_metadata(quan_name: str, extra_info: str = "", quan_dir: str = "") 
 def pick_random_music() -> str | None:
     if not os.path.exists(MUSIC_DIR):
         return None
+    upbeat = glob.glob(os.path.join(MUSIC_DIR, "mixkit-*.mp3"))
+    if upbeat:
+        return random.choice(upbeat)
     mp3s = glob.glob(os.path.join(MUSIC_DIR, "**", "*.mp3"), recursive=True)
     return random.choice(mp3s) if mp3s else None
 

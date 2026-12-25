@@ -2,8 +2,9 @@ name: Auto Post Đa Nền Tảng (Google Drive -> FB + YT + Telegram)
 
 on:
   schedule:
-    # Quét Google Drive liên tục mỗi 15 phút (bỏ ảnh/video vào 01_Cho_Dang là tự đăng)
-    - cron: '*/15 * * * *'
+    # Chạy đúng 2 khung giờ vàng mỗi ngày (giờ VN): 06:30 sáng (23:30 UTC) & 18:00 tối (11:00 UTC)
+    - cron: '30 23 * * *'
+    - cron: '0 11 * * *'
   workflow_dispatch:
 
 concurrency:
@@ -32,6 +33,7 @@ jobs:
           GDRIVE_FOLDER_DONE: ${{ secrets.GDRIVE_FOLDER_DONE }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FB_CONFIG_JSON: ${{ secrets.FB_CONFIG_JSON }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

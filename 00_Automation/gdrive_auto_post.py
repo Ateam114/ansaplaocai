@@ -53,6 +53,34 @@ def move_file(drive, file_id: str, current_parents: list[str], target_folder: st
     ).execute()
 
 
+SKIP_FOLDERS = {"da_dang", "da_dung", "02_da_dang", "00_automation", "nhac_nen", "01_anh_tho", "02_quay_tho", ".git", "docs", ".github", ".agent", "config"}
+
+
+def find_media_files_recursive(drive, root_folder_id: str) -> list[dict]:
+    found = []
+    stack = [root_folder_id]
+    visited = set()
+    while stack:
+        fid = stack.pop()
+        if fid in visited:
+            continue
+        visited.add(fid)
+        query = f"'{fid}' in parents and trashed = false"
+        items = drive.files().list(
+            q=query,
+            fields="files(id, name, mimeType, parents)",
+            orderBy="createdTime asc",
+            pageSize=100,
+        ).execute().get("files", [])
+        for it in items:
+            if it.get("mimeType") == "application/vnd.google-apps.folder":
+                if it.get("name", "").strip().lower() not in SKIP_FOLDERS:
+                    stack.append(it["id"])
+            elif it.get("name", "").lower().endswith(MEDIA_EXTS):
+                found.append(it)
+    return found
+
+
 def main() -> None:
     load_env()
     cfg = load_project_config()
@@ -66,14 +94,14 @@ def main() -> None:
         raise SystemExit("Lỗi: Thiếu GDRIVE_FOLDER_TODO hoặc GDRIVE_FOLDER_DONE.")
 
     drive = get_drive_service()
-    query = f"'{folder_todo}' in parents and trashed = false"
-    files = drive.files().list(
-        q=query, fields="files(id, name, parents)", orderBy="createdTime asc"
-    ).execute().get("files", [])
+    files = find_media_files_recursive(drive, folder_todo)
 
-    media_file = next((f for f in files if f["name"].lower().endswith(MEDIA_EXTS)), None)
+    # Ưu tiên video trước, rồi mới tới ảnh
+    media_file = next((f for f in files if f["name"].lower().endswith(VIDEO_EXTS)), None)
     if not media_file:
-        print(f"[{project_name}] Không có file media mới trong 01_Cho_Dang.")
+        media_file = next((f for f in files if f["name"].lower().endswith(IMAGE_EXTS)), None)
+    if not media_file:
+        print(f"[{project_name}] Không có file media mới trong 01_Cho_Dang (và các thư mục con).")
         return
 
     file_id = media_file["id"]

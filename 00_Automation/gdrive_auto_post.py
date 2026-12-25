@@ -172,15 +172,13 @@ def main() -> None:
             except Exception as exc:
                 results.append(f"❌ YouTube Shorts LỖI: {exc}")
 
-    # Chỉ chuyển sang Da_Dang (nằm ngay trong thư mục của quán đó) khi có ít nhất 1 nền tảng đăng thành công
+    # Chỉ chuyển sang Da_Dang (luôn tạo Da_Dang bên trong thư mục chứa file, tránh vòng lặp vô hạn)
     if any(r.startswith("✅") for r in results):
         current_parents = media_file.get("parents", [])
-        if current_parents and current_parents[0] != folder_todo:
-            target_done = get_or_create_subfolder(drive, current_parents[0], "Da_Dang")
-        else:
-            target_done = folder_done
+        parent_id = current_parents[0] if current_parents else folder_todo
+        target_done = get_or_create_subfolder(drive, parent_id, "Da_Dang")
         move_file(drive, file_id, current_parents, target_done)
-        move_note = "📁 Đã chuyển file sang thư mục Da_Dang của quán."
+        move_note = "📁 Đã chuyển file sang thư mục Da_Dang."
     else:
         move_note = "⚠️ Chưa chuyển file (giữ lại để thử lại)."
 

@@ -41,3 +41,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python 00_Automation/gdrive_auto_post.py
+
+      - name: Auto reply Facebook comments with Bio Link
+        env:
+          FB_CONFIG_JSON: ${{ secrets.FB_CONFIG_JSON }}
+        run: python 00_Automation/auto_reply_comments.py

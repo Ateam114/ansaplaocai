@@ -54,7 +54,7 @@ def main():
         return
 
     replied = load_replied()
-    reply_text = f"Bạn xem địa chỉ, Google Maps và bấm gọi đặt món trực tiếp tại đây nhé: {BIO_LINK} 😊"
+    reply_text = f"Bạn đặt món qua đây nhé: {BIO_LINK} 😊"
     count = 0
 
     for p in pages:

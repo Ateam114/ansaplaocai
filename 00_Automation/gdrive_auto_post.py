@@ -167,7 +167,23 @@ def main() -> None:
                         if fb_id != "n/a":
                             try:
                                 import urllib.parse as _up, urllib.request as _ur
-                                cmt_msg = "📍 Đặt món & xem bản đồ quán ngon: https://ateam114.github.io/ansaplaocai/\n🔎 Tìm 'Yên Bái Ăn Gì?' trên Facebook để lưu thêm quán ngon nhé! Bạn đã thử quán này chưa? 😊"
+                                cmt_parts = []
+                                db_path = SCRIPT_DIR / "danh_ba_quan.json"
+                                if db_path.exists():
+                                    db = json.loads(db_path.read_text(encoding="utf-8"))
+                                    m_prefix = _re.match(r"^(Quan_\d+)", Path(file_name).stem, flags=_re.I)
+                                    if m_prefix:
+                                        pref = m_prefix.group(1).lower()
+                                        for k, v in db.items():
+                                            if k.lower().startswith(pref):
+                                                if v.get("phone"):
+                                                    cmt_parts.append(f"📞 SĐT đặt món: {v['phone']}")
+                                                if v.get("addr"):
+                                                    cmt_parts.append(f"📍 {v['addr']}")
+                                                break
+                                cmt_parts.append("🔗 Bản đồ & đặt món: https://ateam114.github.io/ansaplaocai/")
+                                cmt_parts.append("🔎 Tìm 'Yên Bái Ăn Gì?' trên Facebook để lưu thêm quán ngon nhé! Bạn đã thử quán này chưa? 😊")
+                                cmt_msg = "\n".join(cmt_parts)
                                 c_data = _up.urlencode({"message": cmt_msg, "access_token": ptok}).encode("utf-8")
                                 _ur.urlopen(_ur.Request(f"https://graph.facebook.com/{api_ver}/{fb_id}/comments", data=c_data, method="POST"), timeout=15)
                             except Exception:

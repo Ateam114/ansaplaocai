@@ -1,0 +1,52 @@
+{
+  "Quan_01_Goi_Ca_Ong_Nat": {
+    "name": "Gỏi Cá Ông Nát",
+    "addr": "202 Lê Hồng Phong, TP. Yên Bái • Chỉ bán ship",
+    "phone": "0912.288.435"
+  },
+  "Quan_02_Goi_Cuon_Ba_Tieu": {
+    "name": "Gỏi Cuốn Bà Tiều",
+    "addr": "86 Đại lộ Nguyễn Thái Học",
+    "phone": "0335.619.602"
+  },
+  "Quan_03_Bun_Ca_Cay_Hai_Phong": {
+    "name": "Chang Bún Cá Cay",
+    "addr": "435 Đường Điện Biên, TP. Yên Bái",
+    "phone": "0393234282"
+  },
+  "Quan_04_Long_Lon_Chao_Long_Cua_Thanh_K5": {
+    "name": "Lòng Lợn, Cháo Lòng Thanh K5",
+    "addr": "156 Trần Phú, TP. Yên Bái",
+    "phone": "0342.900.225"
+  },
+  "Quan_05_Xoi_Hem_Su": {
+    "name": "Xôi Hẻm Sứ",
+    "addr": "Ngã 3 Sứ, 216 Lê Lợi, TP. Yên Bái • Chỉ bán ship",
+    "phone": "0914.272.783"
+  },
+  "Quan_06_Bun_Cha_Dat_Trang": {
+    "name": "Bún Chả Đạt Trang",
+    "addr": "(Cổng chợ Km4 Mới)",
+    "phone": "(0853730535)"
+  },
+  "Quan_08_Quet_Sach_Quan": {
+    "name": "Quét Sạch Quán",
+    "addr": "SN 02 Thành Công hoa quả ( gần vòng xuyến vincom)-TP Yên Bái",
+    "phone": "0775363577"
+  },
+  "Quan_09_Banh_Chuoi_Luc_Yen": {
+    "name": "Bánh Chuối Lục Yên",
+    "addr": "có ship TP Yên Bái",
+    "phone": "0382.310.241"
+  },
+  "Quan_10_Banh_Trang_271_Hoang_Hoa_Tham": {
+    "name": "Bánh tráng Huỳnh Như (271 Hoàng Hoa Thám)",
+    "addr": "271 Hoàng Hoa Thám, TP. Yên Bái",
+    "phone": "0796 783 386"
+  },
+  "Quan_11_GoGi_Thit_Nuong_Yen_Bai": {
+    "name": "GoGi House Yên Bái",
+    "addr": "760 Đ. Điện Biên, TP. Yên Bái",
+    "phone": "0216 7300 168"
+  }
+}

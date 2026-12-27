@@ -40,6 +40,12 @@ def upload_video(
     privacy_status: str = "private",
 ):
     ensure_audible_audio(file_path)
+    text_check = f"{title} {description}".lower()
+    if any(k in text_check for k in ("sa pa", "sapa", "bắc hà", "bac ha", "lào cai cũ", "tp lào cai", "tp. lào cai")) and "yên bái" not in text_check:
+        loc_desc, lat, lng = "Lào Cai, Việt Nam", 22.4856, 103.9707
+    else:
+        loc_desc, lat, lng = "Yên Bái, Việt Nam", 21.7168, 104.8986
+
     body = {
         "snippet": {
             "title": title,
@@ -51,10 +57,14 @@ def upload_video(
             "privacyStatus": privacy_status,
             "selfDeclaredMadeForKids": False,
         },
+        "recordingDetails": {
+            "locationDescription": loc_desc,
+            "location": {"latitude": lat, "longitude": lng},
+        },
     }
 
     media = MediaFileUpload(file_path, chunksize=-1, resumable=True, mimetype="video/mp4")
-    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+    request = youtube.videos().insert(part="snippet,status,recordingDetails", body=body, media_body=media)
 
     print(f"Đang tải lên: {file_path} ...")
     response = None

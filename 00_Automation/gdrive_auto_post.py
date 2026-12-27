@@ -137,21 +137,57 @@ def main() -> None:
         clean_name = clean_name.replace("_", " ").replace("-", " ").strip() or Path(file_name).stem
         caption = generate_seo_caption(clean_name, local_path, is_video, cfg)
 
-        # 1. Facebook Fanpage
+        # 1. Facebook Fanpage (hỗ trợ cả 3 Page qua FB_CONFIG_JSON, hoặc 1 Page qua FB_PAGE_ID/TOKEN)
         fb_cfg = platforms.get("facebook", {})
         if fb_cfg.get("enabled", False):
-            try:
-                api_ver = fb_cfg.get("graph_api_version", "v21.0")
-                res = (
-                    publisher_facebook.post_video(local_path, caption, api_ver)
-                    if is_video
-                    else publisher_facebook.post_photo(local_path, caption, api_ver)
-                )
-                fb_id = res.get("id", "n/a")
-                fb_link = f"\n   🔗 https://www.facebook.com/{fb_id}" if fb_id != "n/a" else ""
-                results.append(f"✅ Facebook OK (id: {fb_id}){fb_link}")
-            except Exception as exc:
-                results.append(f"❌ Facebook LỖI: {exc}")
+            api_ver = fb_cfg.get("graph_api_version", "v21.0")
+            fb_json_raw = os.getenv("FB_CONFIG_JSON", "").strip()
+            fb_pages = []
+            if fb_json_raw:
+                try:
+                    fb_pages = json.loads(fb_json_raw).get("pages", [])
+                except Exception as exc:
+                    results.append(f"❌ Facebook LỖI đọc FB_CONFIG_JSON: {exc}")
+            if fb_pages:
+                for p in fb_pages:
+                    pid = p.get("page_id", "").strip()
+                    ptok = p.get("access_token", "").strip()
+                    pname = p.get("name", pid).strip()
+                    if not pid or not ptok:
+                        continue
+                    try:
+                        os.environ["FB_PAGE_ID"] = pid
+                        os.environ["FB_PAGE_ACCESS_TOKEN"] = ptok
+                        res = (
+                            publisher_facebook.post_video(local_path, caption, api_ver)
+                            if is_video
+                            else publisher_facebook.post_photo(local_path, caption, api_ver)
+                        )
+                        fb_id = res.get("id", "n/a")
+                        if fb_id != "n/a":
+                            try:
+                                import urllib.parse as _up, urllib.request as _ur
+                                cmt_msg = "📍 Đặt món & xem bản đồ quán ngon: https://ateam114.github.io/ansaplaocai/ — Quán nào cần hỗ trợ quảng cáo đa nền tảng inbox Page ngay nhé! 😊"
+                                c_data = _up.urlencode({"message": cmt_msg, "access_token": ptok}).encode("utf-8")
+                                _ur.urlopen(_ur.Request(f"https://graph.facebook.com/{api_ver}/{fb_id}/comments", data=c_data, method="POST"), timeout=15)
+                            except Exception:
+                                pass
+                        fb_link = f"\n   🔗 https://www.facebook.com/{fb_id}" if fb_id != "n/a" else ""
+                        results.append(f"✅ Facebook ({pname}) OK{fb_link}")
+                    except Exception as exc:
+                        results.append(f"❌ Facebook ({pname}) LỖI: {exc}")
+            else:
+                try:
+                    res = (
+                        publisher_facebook.post_video(local_path, caption, api_ver)
+                        if is_video
+                        else publisher_facebook.post_photo(local_path, caption, api_ver)
+                    )
+                    fb_id = res.get("id", "n/a")
+                    fb_link = f"\n   🔗 https://www.facebook.com/{fb_id}" if fb_id != "n/a" else ""
+                    results.append(f"✅ Facebook OK (id: {fb_id}){fb_link}")
+                except Exception as exc:
+                    results.append(f"❌ Facebook LỖI: {exc}")
 
         # 2. YouTube Shorts (chỉ áp dụng cho video)
         yt_cfg = platforms.get("youtube", {})

@@ -167,7 +167,7 @@ def main() -> None:
                         if fb_id != "n/a":
                             try:
                                 import urllib.parse as _up, urllib.request as _ur
-                                cmt_msg = "📍 Đặt món & xem bản đồ quán ngon: https://ateam114.github.io/ansaplaocai/ — Quán nào cần hỗ trợ quảng cáo đa nền tảng inbox Page ngay nhé! 😊"
+                                cmt_msg = "📍 Đặt món & xem bản đồ quán ngon: https://ateam114.github.io/ansaplaocai/\n🔎 Tìm 'Yên Bái Ăn Gì?' trên Facebook để lưu thêm quán ngon mỗi ngày nhé! Bạn đã thử quán này chưa? Quán nào cần hỗ trợ quảng cáo inbox Page ngay! 😊"
                                 c_data = _up.urlencode({"message": cmt_msg, "access_token": ptok}).encode("utf-8")
                                 _ur.urlopen(_ur.Request(f"https://graph.facebook.com/{api_ver}/{fb_id}/comments", data=c_data, method="POST"), timeout=15)
                             except Exception:

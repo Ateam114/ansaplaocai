@@ -71,7 +71,7 @@ def main():
 
             posts_url = (
                 f"https://graph.facebook.com/{API_VER}/{pid}/posts"
-                f"?fields=id,comments.limit(10){{id,from,message}}&limit=5"
+                f"?fields=id,comments.limit(10){{id,from,message,comments.limit(10){{from}}}}&limit=5"
                 f"&access_token={urllib.parse.quote(page_tok)}"
             )
             posts = json.loads(urllib.request.urlopen(posts_url, timeout=15).read().decode("utf-8")).get("data", [])
@@ -82,6 +82,11 @@ def main():
                     msg = (c.get("message") or "").lower()
                     sender_id = c.get("from", {}).get("id", "")
                     if not cid or cid in replied or sender_id == pid:
+                        continue
+                    # Kiểm tra trực tiếp trên Facebook xem Page đã trả lời bình luận này chưa (tránh lặp khi chạy GitHub Actions)
+                    existing_replies = c.get("comments", {}).get("data", [])
+                    if any(r.get("from", {}).get("id") == pid for r in existing_replies):
+                        replied.add(cid)
                         continue
                     if any(kw in msg for kw in KEYWORDS):
                         reply_url = f"https://graph.facebook.com/{API_VER}/{cid}/comments"

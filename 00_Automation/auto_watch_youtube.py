@@ -360,6 +360,11 @@ def scan_and_process(youtube, privacy: str = "private"):
 
         print(f"\nPhát hiện video mới cần đăng: {video_path}")
         ensure_audible_audio(abs_path)
+        try:
+            from send_review_telegram import send_video_for_review
+            send_video_for_review(abs_path, f"{title}\n\n{desc}")
+        except Exception as e:
+            print(f"Không gửi được video duyệt qua Telegram: {e}")
         uploaded.add(abs_path)
         save_uploaded(uploaded)
 

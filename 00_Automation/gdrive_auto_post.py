@@ -98,7 +98,35 @@ def find_media_files_recursive(drive, root_folder_id: str) -> list[dict]:
     return found
 
 
+def find_old_videos_in_da_dang(drive, root_folder_id: str) -> list[dict]:
+    found = []
+    stack = [(root_folder_id, False)]
+    visited = set()
+    while stack:
+        fid, in_done = stack.pop()
+        if fid in visited:
+            continue
+        visited.add(fid)
+        query = f"'{fid}' in parents and trashed = false"
+        items = drive.files().list(
+            q=query,
+            fields="files(id, name, mimeType, parents)",
+            pageSize=100,
+        ).execute().get("files", [])
+        for it in items:
+            if it.get("mimeType") == "application/vnd.google-apps.folder":
+                fname = it.get("name", "").strip().lower()
+                if fname in ("da_dang", "02_da_dang"):
+                    stack.append((it["id"], True))
+                elif fname not in SKIP_FOLDERS:
+                    stack.append((it["id"], in_done))
+            elif in_done and it.get("name", "").lower().endswith(VIDEO_EXTS):
+                found.append(it)
+    return found
+
+
 def main() -> None:
+    import random
     load_env()
     cfg = load_project_config()
     project_name = cfg.get("project_name", "DU_AN")
@@ -112,14 +140,21 @@ def main() -> None:
 
     drive = get_drive_service()
     files = find_media_files_recursive(drive, folder_todo)
+    reused = False
 
     # Ưu tiên video trước, rồi mới tới ảnh
     media_file = next((f for f in files if f["name"].lower().endswith(VIDEO_EXTS)), None)
     if not media_file:
         media_file = next((f for f in files if f["name"].lower().endswith(IMAGE_EXTS)), None)
     if not media_file:
-        print(f"[{project_name}] Không có file media mới trong 01_Cho_Dang (và các thư mục con).")
-        return
+        old_vids = find_old_videos_in_da_dang(drive, folder_todo)
+        if old_vids:
+            media_file = random.choice(old_vids)
+            reused = True
+            print(f"[{project_name}] Không có file mới -> dùng lại video cũ: {media_file['name']}")
+        else:
+            print(f"[{project_name}] Không có file media mới hoặc video cũ để đăng.")
+            return
 
     file_id = media_file["id"]
     file_name = media_file["name"]
@@ -225,7 +260,9 @@ def main() -> None:
                 results.append(f"❌ YouTube Shorts LỖI: {exc}")
 
     # Chỉ chuyển sang Da_Dang (luôn tạo Da_Dang bên trong thư mục chứa file, tránh vòng lặp vô hạn)
-    if any(r.startswith("✅") for r in results):
+    if reused:
+        move_note = "♻️ Đăng lại video cũ (giữ nguyên trong Da_Dang)."
+    elif any(r.startswith("✅") for r in results):
         current_parents = media_file.get("parents", [])
         parent_id = current_parents[0] if current_parents else folder_todo
         target_done = get_or_create_subfolder(drive, parent_id, "Da_Dang")

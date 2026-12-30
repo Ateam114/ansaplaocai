@@ -48,7 +48,7 @@ def generate_seo_caption(file_name: str, local_path: str, is_video: bool, cfg: d
 
     parts = [{"text": prompt}]
     if not is_video:
-        ext = Path(file_name).suffix.lower()
+        ext = Path(local_path).suffix.lower()
         mime = "image/png" if ext == ".png" else "image/webp" if ext == ".webp" else "image/jpeg"
         b64 = base64.b64encode(Path(local_path).read_bytes()).decode("utf-8")
         parts.append({"inline_data": {"mime_type": mime, "data": b64}})

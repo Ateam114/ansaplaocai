@@ -167,10 +167,24 @@ def main() -> None:
         download_file(drive, file_id, local_path)
 
         import re as _re
+        quan_info = None
+        db_path = SCRIPT_DIR / "danh_ba_quan.json"
+        if db_path.exists():
+            try:
+                db = json.loads(db_path.read_text(encoding="utf-8"))
+                m_prefix = _re.match(r"^(Quan_\d+)", Path(file_name).stem, flags=_re.I)
+                if m_prefix:
+                    pref = m_prefix.group(1).lower()
+                    for k, v in db.items():
+                        if k.lower().startswith(pref):
+                            quan_info = v
+                            break
+            except Exception:
+                pass
         clean_name = _re.sub(r"^Quan_\d+_", "", Path(file_name).stem, flags=_re.I)
         clean_name = _re.sub(r"(_7ngay|_multiplatform.*|_\d{6,}|_nhac_moi|_full_frame.*)$", "", clean_name, flags=_re.I)
         clean_name = clean_name.replace("_", " ").replace("-", " ").strip() or Path(file_name).stem
-        caption = generate_seo_caption(clean_name, local_path, is_video, cfg)
+        caption = generate_seo_caption(clean_name, local_path, is_video, cfg, quan_info=quan_info)
 
         # 1. Facebook Fanpage (hỗ trợ cả 3 Page qua FB_CONFIG_JSON, hoặc 1 Page qua FB_PAGE_ID/TOKEN)
         fb_cfg = platforms.get("facebook", {})

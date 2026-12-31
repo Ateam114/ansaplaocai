@@ -61,9 +61,11 @@ def generate_seo_caption(file_name: str, local_path: str, is_video: bool, cfg: d
         "Yêu cầu:\n"
         "1. Dòng đầu là Hook thu hút, có TÊN QUÁN và từ khóa chính.\n"
         "2. Thân bài 2-4 dòng súc tích, gạch đầu dòng rõ ràng (luôn kèm Địa chỉ và SĐT nếu có).\n"
-        f"3. CTA rõ ràng: {cta.get('label', 'Liên hệ')} — {cta.get('contact', '')}.\n"
-        f"4. Kết thúc bằng 3-5 hashtag (ưu tiên: {hashtags}).\n"
-        "5. Chỉ trả về nội dung bài đăng, không giải thích thêm."
+        "3. KHÔNG dùng định dạng markdown (như **in đậm**), viết thuần văn bản sạch sẽ cho Facebook.\n"
+        "4. KHÔNG tự bịa 'Đang cập nhật' hoặc địa chỉ chung chung nếu không có thông tin quán.\n"
+        f"5. CTA rõ ràng: {cta.get('label', 'Liên hệ')} — {cta.get('contact', '')}.\n"
+        f"6. Kết thúc bằng 3-5 hashtag (ưu tiên: {hashtags}).\n"
+        "7. Chỉ trả về nội dung bài đăng, không giải thích thêm."
     )
 
     parts = [{"text": prompt}]
@@ -79,6 +81,7 @@ def generate_seo_caption(file_name: str, local_path: str, is_video: bool, cfg: d
         resp = requests.post(url, json={"contents": [{"parts": parts}]}, timeout=45)
         resp.raise_for_status()
         text = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+        text = text.replace("**", "").strip()
         if text:
             return text
     except Exception as exc:

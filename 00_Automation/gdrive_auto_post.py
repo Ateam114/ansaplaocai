@@ -173,8 +173,20 @@ def main() -> None:
             try:
                 db = json.loads(db_path.read_text(encoding="utf-8"))
                 m_prefix = _re.match(r"^(Quan_\d+)", Path(file_name).stem, flags=_re.I)
-                if m_prefix:
-                    pref = m_prefix.group(1).lower()
+                pref = m_prefix.group(1).lower() if m_prefix else None
+                if not pref:
+                    # Fallback: kiểm tra tên thư mục cha trên Google Drive (tối đa 2 cấp)
+                    cur_parents = media_file.get("parents", [])
+                    for _ in range(2):
+                        if not cur_parents or pref:
+                            break
+                        meta = drive.files().get(fileId=cur_parents[0], fields="id, name, parents").execute()
+                        m_dir = _re.match(r"^(Quan_\d+)", meta.get("name", ""), flags=_re.I)
+                        if m_dir:
+                            pref = m_dir.group(1).lower()
+                            break
+                        cur_parents = meta.get("parents", [])
+                if pref:
                     for k, v in db.items():
                         if k.lower().startswith(pref):
                             quan_info = v

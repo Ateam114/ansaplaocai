@@ -175,9 +175,9 @@ def main() -> None:
                 m_prefix = _re.match(r"^(Quan_\d+)", Path(file_name).stem, flags=_re.I)
                 pref = m_prefix.group(1).lower() if m_prefix else None
                 if not pref:
-                    # Fallback: kiểm tra tên thư mục cha trên Google Drive (tối đa 2 cấp)
+                    # Fallback: kiểm tra tên thư mục cha trên Google Drive (tối đa 4 cấp, kể cả trong Da_Dang)
                     cur_parents = media_file.get("parents", [])
-                    for _ in range(2):
+                    for _ in range(4):
                         if not cur_parents or pref:
                             break
                         meta = drive.files().get(fileId=cur_parents[0], fields="id, name, parents").execute()

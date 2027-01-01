@@ -37,35 +37,22 @@ def generate_seo_caption(file_name: str, local_path: str, is_video: bool, cfg: d
     keywords = ", ".join(seo.get("main_keywords", []))
     hashtags = " ".join(seo.get("hashtags", []))
 
-    quan_block = ""
-    if quan_info:
-        q_lines = []
-        if quan_info.get("name"):
-            q_lines.append(f"- Tên quán: {quan_info['name']}")
-        if quan_info.get("addr"):
-            q_lines.append(f"- Địa chỉ: {quan_info['addr']}")
-        if quan_info.get("phone"):
-            q_lines.append(f"- SĐT đặt món: {quan_info['phone']}")
-        if q_lines:
-            quan_block = "\nThông tin quán (BẮT BUỘC ghi rõ trong bài):\n" + "\n".join(q_lines) + "\n"
+    quan_line = f"- Tên quán: {quan_info['name']}\n" if (quan_info and quan_info.get("name")) else ""
 
     prompt = (
-        f"Bạn là chuyên gia viết nội dung chuẩn SEO cho kênh '{cfg.get('project_name', '')}'.\n"
+        f"Bạn là chuyên gia viết nội dung cho kênh '{cfg.get('project_name', '')}'.\n"
         f"- Ngách: {cfg.get('niche', '')}\n"
-        f"- Đối tượng mục tiêu: {cfg.get('target_audience', '')}\n"
         f"- Từ khóa chính: {keywords}\n"
         f"- Giọng văn: {ai_cfg.get('tone', 'Tự nhiên, ngắn gọn, dễ đọc trên điện thoại')}\n"
-        f"{quan_block}\n"
-        f"Hãy viết 1 caption ngắn gọn cho {'video' if is_video else 'ảnh đính kèm'} "
+        f"{quan_line}\n"
+        f"Hãy viết PHẦN MỞ ĐẦU ngắn gọn cho {'video' if is_video else 'ảnh đính kèm'} "
         f"dựa trên tên file: '{file_name}'.\n"
-        "Yêu cầu:\n"
-        "1. Dòng đầu là Hook thu hút, có TÊN QUÁN và từ khóa chính.\n"
-        "2. Thân bài 2-4 dòng súc tích, gạch đầu dòng rõ ràng (luôn kèm Địa chỉ và SĐT nếu có).\n"
-        "3. KHÔNG dùng định dạng markdown (như **in đậm**), viết thuần văn bản sạch sẽ cho Facebook.\n"
-        "4. KHÔNG tự bịa 'Đang cập nhật' hoặc địa chỉ chung chung nếu không có thông tin quán.\n"
-        f"5. CTA rõ ràng: {cta.get('label', 'Liên hệ')} — {cta.get('contact', '')}.\n"
-        f"6. Kết thúc bằng 3-5 hashtag (ưu tiên: {hashtags}).\n"
-        "7. Chỉ trả về nội dung bài đăng, không giải thích thêm."
+        "Yêu cầu BẮT BUỘC:\n"
+        "1. Dòng đầu là Hook thu hút (có tên quán nếu biết).\n"
+        "2. 1-2 dòng mô tả món ăn ngắn gọn, hấp dẫn.\n"
+        "3. TUYỆT ĐỐI KHÔNG viết Địa chỉ, KHÔNG viết SĐT, KHÔNG viết hashtag, KHÔNG viết CTA.\n"
+        "4. KHÔNG dùng định dạng markdown (như **in đậm**).\n"
+        "5. Chỉ trả về phần mở đầu đó, không giải thích thêm."
     )
 
     parts = [{"text": prompt}]
@@ -80,10 +67,30 @@ def generate_seo_caption(file_name: str, local_path: str, is_video: bool, cfg: d
     try:
         resp = requests.post(url, json={"contents": [{"parts": parts}]}, timeout=45)
         resp.raise_for_status()
-        text = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-        text = text.replace("**", "").strip()
-        if text:
-            return text
+        raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+        raw_text = raw_text.replace("**", "").strip()
+        clean_lines = []
+        for ln in raw_text.splitlines():
+            low = ln.strip().lower()
+            if any(k in low for k in ("địa chỉ:", "dia chi:", "sđt:", "sdt:", "hotline:", "đang cập nhật")):
+                continue
+            if low.startswith("#"):
+                continue
+            clean_lines.append(ln.rstrip())
+        body = "\n".join(clean_lines).strip()
+        if body:
+            out = [body]
+            if quan_info:
+                if quan_info.get("addr"):
+                    out.append(f"📍 Địa chỉ: {quan_info['addr']}")
+                if quan_info.get("phone"):
+                    out.append(f"📞 SĐT đặt món: {quan_info['phone']}")
+            cta_text = f"📌 {cta.get('label', 'Liên hệ')}: {cta.get('contact', '')}".strip()
+            if cta_text:
+                out += ["", cta_text]
+            if hashtags:
+                out += ["", hashtags]
+            return "\n".join(out).strip()
     except Exception as exc:
         print(f"[AI Caption] Lỗi Gemini API ({exc}) -> dùng mẫu mặc định.")
     return build_fallback_caption(file_name, cfg, quan_info)

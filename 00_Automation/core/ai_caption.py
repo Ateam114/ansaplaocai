@@ -49,7 +49,7 @@ def generate_seo_caption(file_name: str, local_path: str, is_video: bool, cfg: d
         f"dựa trên tên file: '{file_name}'.\n"
         "Yêu cầu BẮT BUỘC:\n"
         "1. Dòng đầu là Hook thu hút (có tên quán nếu biết).\n"
-        "2. 1-2 dòng mô tả món ăn ngắn gọn, hấp dẫn.\n"
+        "2. 3-5 dòng mô tả món ăn chi tiết, sinh động, gợi cảm giác thèm ăn (hương vị, topping, không khí quán, phù hợp đi nhóm/gia đình/ăn sáng-trưa-tối).\n"
         "3. TUYỆT ĐỐI KHÔNG viết Địa chỉ, KHÔNG viết SĐT, KHÔNG viết hashtag, KHÔNG viết CTA.\n"
         "4. KHÔNG dùng định dạng markdown (như **in đậm**).\n"
         "5. Chỉ trả về phần mở đầu đó, không giải thích thêm."

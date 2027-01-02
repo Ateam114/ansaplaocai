@@ -79,7 +79,7 @@ def generate_seo_caption(file_name: str, local_path: str, is_video: bool, cfg: d
                 continue
             clean_lines.append(ln.rstrip())
         body = "\n".join(clean_lines).strip()
-        if body:
+        if body and len(body) >= 40:
             out = [body]
             if quan_info:
                 if quan_info.get("addr"):

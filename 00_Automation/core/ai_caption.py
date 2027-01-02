@@ -68,7 +68,8 @@ def generate_seo_caption(file_name: str, local_path: str, is_video: bool, cfg: d
         resp = requests.post(url, json={"contents": [{"parts": parts}]}, timeout=45)
         resp.raise_for_status()
         raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-        raw_text = raw_text.replace("**", "").strip()
+        import unicodedata
+        raw_text = unicodedata.normalize("NFC", raw_text.replace("**", "")).strip()
         clean_lines = []
         for ln in raw_text.splitlines():
             low = ln.strip().lower()
